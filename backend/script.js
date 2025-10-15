@@ -1,22 +1,27 @@
 require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose')
-const cors= require('cors')
-const dbserver = require('./config/db')
-dbserver();
-const app = express ();
+const cors = require('cors');
+const userRoutes = require('./routes/userRoutes');
+const pool = require('./config/db');
 
-dbserver();
+const app = express();
+
 app.use(cors({
-    origin: '*',
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
 
-app.use('/api/users',require('./routes/userRoutes'))
-// app.use('/api/savings',require('./routes/savingRoutes'))
+// Routes
+app.use('/api/users', userRoutes);
+
+// Error handling
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ msg: 'Server error' });
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

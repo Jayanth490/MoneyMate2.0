@@ -1,16 +1,24 @@
-const mongoose = require('mongoose')
+const pool = require('.=./config/db');
 
-const Saving = new mongoose.Schema({
+// Create a new user
+const createUser = async ({ name, email, password, mobile }) => {
+  const result = await pool.query(
+    'INSERT INTO users (name, email, password, mobile) VALUES ($1, $2, $3, $4) RETURNING *',
+    [name, email, password, mobile]
+  );
+  return result.rows[0];
+};
 
-})
+// Find a user by mobile
+const getUserByMobile = async (mobile) => {
+  const result = await pool.query('SELECT * FROM users WHERE mobile = $1', [mobile]);
+  return result.rows[0];
+};
 
-const userSchema = new mongoose.Schema({
-    name:{type:String,required:true},
-    password:{type:String,required:true},
-    email:{type:String,required:true},
-    mobile:{type:String,required:true,maxlength:10}
-});
+// Find a user by ID
+const getUserById = async (id) => {
+  const result = await pool.query('SELECT id, name, email, mobile FROM users WHERE id = $1', [id]);
+  return result.rows[0];
+};
 
-const User = mongoose.model('User',userSchema)
-
-module.exports = User
+module.exports = { createUser, getUserByMobile, getUserById };

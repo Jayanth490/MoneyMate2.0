@@ -1,13 +1,21 @@
-const mongoose= require('mongoose');
+const pool = require('./config/db');
 
-const expenseSchema=new mongoose.Schema({
-    user : {type: mongoose.Schema.Types.ObjectId ,ref:'User' ,required :true},
-    category: { type: String, required: true, maxlength: 100 },
-    amount: { type: Number, required: true },
-    expense_date: { type: Date, default: () => new Date().toISOString().split('T')[0] },
-    created_at: { type: Date, default: Date.now }
-});
+const createExpense = async ({ user_id, category, amount, expense_date }) => {
+  const result = await pool.query(
+    `INSERT INTO expenses (user_id, category, amount, expense_date) 
+     VALUES ($1, $2, $3, $4) 
+     RETURNING *`,
+    [user_id, category, amount, expense_date || new Date()]
+  );
+  return result.rows[0];
+};
 
-const Expense = mongoose.model('Expenses',ExpenseSchema)
+const getExpensesByUser = async (user_id) => {
+  const result = await pool.query(
+    'SELECT * FROM expenses WHERE user_id = $1 ORDER BY expense_date DESC',
+    [user_id]
+  );
+  return result.rows;
+};
 
-export default Expense
+module.exports = { createExpense, getExpensesByUser };

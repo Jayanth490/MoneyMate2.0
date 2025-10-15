@@ -27,7 +27,7 @@ const Form = () => {
             <input type="text" name="name"/>
             <input type="text" name="phone" />
             <input type="text" name="password" />
-            <button onClick={handleSubmit} type="submit">Submit</button>
+            <button onClick={handleSubmit} type="submit"></button>
         </form>
         </div>
     )
